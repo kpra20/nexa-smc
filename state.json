@@ -3,9 +3,9 @@
     "closed_bar": "2026-12-22T02:15:00+00:00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-22T02:15:00+00:00",
-      "bear": 10,
-      "bull": 55,
+      "bar": "2026-12-22T03:00:00+00:00",
+      "bear": 0,
+      "bull": 70,
       "signal": 1
     },
     "plan": null,
@@ -19,9 +19,9 @@
   "XAU/USD": {
     "init": true,
     "last_eval": {
-      "bar": "2026-12-22T02:15:00+00:00",
+      "bar": "2026-12-22T03:00:00+00:00",
       "bear": 30,
-      "bull": 0,
+      "bull": 10,
       "signal": 0
     },
     "plan": null,
