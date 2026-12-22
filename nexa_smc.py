@@ -37,6 +37,9 @@ DEFAULTS = {
     "lon_start": 7, "lon_end": 16, "ny_start": 12, "ny_end": 21,
     "session_always": False,          # true = session points always on (24/7 markets)
     "min_score": 65, "min_gap": 20,
+    "adx_gate": 0,            # >0: block new plans while ADX is below this
+    "rsi_buy_max": 100,       # block BUY plans when RSI is at/above this (100 = off)
+    "rsi_sell_min": 0,        # block SELL plans when RSI is at/below this (0 = off)
     "sl_atr": 1.5, "rr": [1.0, 2.0, 3.0], "be": True,
     "cooldown_bars": 4, "stale_minutes": 30, "decimals": 2,
 }
@@ -266,6 +269,19 @@ def decide(ev, p):
     return 0
 
 
+def apply_filters(sig, ev, p):
+    """Extra safety gates. Returns (signal, reason). reason is '' when nothing blocked."""
+    if sig == 0:
+        return 0, ""
+    if p["adx_gate"] > 0 and ev["adx"] < p["adx_gate"]:
+        return 0, f"ADX {ev['adx']:.1f} below {p['adx_gate']}"
+    if sig > 0 and ev["rsi"] >= p["rsi_buy_max"]:
+        return 0, f"RSI {ev['rsi']:.1f} too high for BUY (limit {p['rsi_buy_max']})"
+    if sig < 0 and ev["rsi"] <= p["rsi_sell_min"]:
+        return 0, f"RSI {ev['rsi']:.1f} too low for SELL (limit {p['rsi_sell_min']})"
+    return sig, ""
+
+
 def summary(ev, p):
     t = ev["trends"]
     vol = "n/a" if ev["volx"] is None else f"x{ev['volx']:.1f}"
@@ -415,7 +431,8 @@ def process_symbol(sym, p, st, fetch, notify, now):
     price = float(d5a["close"].iloc[-1])
 
     ev = evaluate(c15, c60, c5, p, now)
-    sig = decide(ev, p)
+    raw_sig = decide(ev, p)
+    sig, blocked = apply_filters(raw_sig, ev, p)
 
     if not st.get("init"):
         st["init"] = True
@@ -439,7 +456,9 @@ def process_symbol(sym, p, st, fetch, notify, now):
             open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify)
 
     st["last_eval"] = {"bar": bar_iso, "bull": ev["bull"], "bear": ev["bear"], "signal": sig}
-    return f"{sym}: bar {bar_iso} BUY {ev['bull']} SELL {ev['bear']} signal {sig} plan {'yes' if st.get('plan') else 'no'}"
+    note = f" BLOCKED: {blocked}" if blocked else ""
+    return (f"{sym}: bar {bar_iso} BUY {ev['bull']} SELL {ev['bear']} raw {raw_sig} signal {sig}"
+            f" plan {'yes' if st.get('plan') else 'no'}{note}")
 
 
 # ----------------------------------------------------------------------------
