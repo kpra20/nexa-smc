@@ -1,0 +1,46 @@
+name: NEXA SMC alerts
+
+on:
+  schedule:
+    # one run just after each M15 bar closes
+    - cron: "1,16,31,46 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nexa-smc
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run NEXA SMC
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python nexa_smc.py
+
+      - name: Save state
+        if: always()
+        run: |
+          git config user.name "nexa-bot"
+          git config user.email "nexa-bot@users.noreply.github.com"
+          git add state.json log.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "state update"
+            git push
+          fi
