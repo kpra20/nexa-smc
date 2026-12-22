@@ -1,1 +1,23 @@
-{}
+{
+  "BTC/USD": {
+    "init": true,
+    "plan": null,
+    "stats": {
+      "be": 0,
+      "plans": 0,
+      "sl": 0,
+      "tp3": 0
+    }
+  },
+  "XAU/USD": {
+    "init": true,
+    "plan": null,
+    "stats": {
+      "be": 0,
+      "plans": 0,
+      "sl": 0,
+      "tp3": 0
+    }
+  },
+  "_heartbeat": "2026-12"
+}
