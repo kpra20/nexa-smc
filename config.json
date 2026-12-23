@@ -11,7 +11,12 @@
     "be": true,
     "adx_gate": 20,
     "rsi_buy_max": 70,
-    "rsi_sell_min": 30
+    "rsi_sell_min": 30,
+    "fib_low": 0.5,
+    "fib_high": 0.786,
+    "fib_alerts": true,
+    "fib_gate": false,
+    "fib_min_leg_atr": 2.0
   },
   "symbols": {
     "XAU/USD": {
