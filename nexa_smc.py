@@ -40,6 +40,10 @@ DEFAULTS = {
     "adx_gate": 0,            # >0: block new plans while ADX is below this
     "rsi_buy_max": 100,       # block BUY plans when RSI is at/above this (100 = off)
     "rsi_sell_min": 0,        # block SELL plans when RSI is at/below this (0 = off)
+    "fib_low": 0.5, "fib_high": 0.786,   # Fibonacci retracement band used as the buy/sell area
+    "fib_min_leg_atr": 2.0,   # ignore legs smaller than this many ATRs (filters noise)
+    "fib_alerts": True,       # Telegram alert when price first enters the Fib area of a leg
+    "fib_gate": False,        # True = only open plans inside the matching Fib area
     "sl_atr": 1.5, "rr": [1.0, 2.0, 3.0], "be": True,
     "cooldown_bars": 4, "stale_minutes": 30, "decimals": 2,
 }
@@ -171,6 +175,67 @@ def find_swings(df, L, scan):
     return sh, sw_l
 
 
+def find_swing_points(df, L, scan):
+    """Like find_swings but also returns the bar index of each swing."""
+    h = df["high"].values
+    l = df["low"].values
+    n = len(df)
+    ih = il = None
+    sh = sw_l = None
+    lo = max(L, n - 1 - scan)
+    for q in range(n - 1 - L, lo - 1, -1):
+        if ih is None and all(h[q] > h[q + j] for j in range(1, L + 1)) \
+                and all(h[q] >= h[q - j] for j in range(1, L + 1)):
+            ih, sh = q, float(h[q])
+        if il is None and all(l[q] < l[q + j] for j in range(1, L + 1)) \
+                and all(l[q] <= l[q - j] for j in range(1, L + 1)):
+            il, sw_l = q, float(l[q])
+        if ih is not None and il is not None:
+            break
+    return ih, sh, il, sw_l
+
+
+def fib_zone(c15, p, atr_v=None):
+    """Fibonacci buy/sell area from the latest swing leg on M15.
+
+    Low came first, then high  -> bullish leg -> BUY area = pullback of fib_low..fib_high
+    High came first, then low  -> bearish leg -> SELL area = bounce of fib_low..fib_high
+    The area is dropped when price has closed beyond the start of the leg.
+    """
+    ih, sh, il, sw_l = find_swing_points(c15, p["swing_len"], p["swing_scan"])
+    if ih is None or il is None or sh <= sw_l:
+        return None
+    rng = sh - sw_l
+    if atr_v and rng < p["fib_min_leg_atr"] * atr_v:
+        return None
+    close1 = float(c15["close"].iloc[-1])
+    if il < ih:  # bullish leg: low -> high
+        if close1 < sw_l:
+            return None
+        top = sh - p["fib_low"] * rng
+        bot = sh - p["fib_high"] * rng
+        side = 1
+    else:        # bearish leg: high -> low
+        if close1 > sh:
+            return None
+        bot = sw_l + p["fib_low"] * rng
+        top = sw_l + p["fib_high"] * rng
+        side = -1
+    return {"side": side, "bot": float(bot), "top": float(top), "hi": sh, "lo": sw_l}
+
+
+def fib_line(fz, p, price=None):
+    if not fz:
+        return "Fib: no active leg"
+    name = "BUY" if fz["side"] > 0 else "SELL"
+    inside = ""
+    if price is not None:
+        inside = " (PRICE INSIDE)" if fz["bot"] <= price <= fz["top"] else ""
+    return (f"Fib {name} area {fmt(fz['bot'], p)} - {fmt(fz['top'], p)}{inside}\n"
+            f"Leg {fmt(fz['lo'], p)} -> {fmt(fz['hi'], p)} "
+            f"({p['fib_low']}-{p['fib_high']} retrace)")
+
+
 # ----------------------------------------------------------------------------
 # scoring (same weights as the MT5 panel)
 # ----------------------------------------------------------------------------
@@ -258,6 +323,7 @@ def evaluate(c15, c60, c5, p, now):
         "bull": bull, "bear": bear, "trends": trends, "bos": bos, "zone": zone,
         "adx": adx_v, "di_plus": pdi_v > mdi_v, "rsi": rsi_v, "atr": atr_v,
         "volx": volx, "sess": sess, "close": close1,
+        "fib": fib_zone(c15, p, atr_v),
     }
 
 
@@ -269,7 +335,7 @@ def decide(ev, p):
     return 0
 
 
-def apply_filters(sig, ev, p):
+def apply_filters(sig, ev, p, price):
     """Extra safety gates. Returns (signal, reason). reason is '' when nothing blocked."""
     if sig == 0:
         return 0, ""
@@ -279,6 +345,14 @@ def apply_filters(sig, ev, p):
         return 0, f"RSI {ev['rsi']:.1f} too high for BUY (limit {p['rsi_buy_max']})"
     if sig < 0 and ev["rsi"] <= p["rsi_sell_min"]:
         return 0, f"RSI {ev['rsi']:.1f} too low for SELL (limit {p['rsi_sell_min']})"
+    if p["fib_gate"]:
+        fz = ev.get("fib")
+        if not fz:
+            return 0, "no Fibonacci leg"
+        if fz["side"] != sig:
+            return 0, "Fib area is for the opposite side"
+        if not (fz["bot"] <= price <= fz["top"]):
+            return 0, "price outside the Fib area"
     return sig, ""
 
 
@@ -287,7 +361,8 @@ def summary(ev, p):
     vol = "n/a" if ev["volx"] is None else f"x{ev['volx']:.1f}"
     return (f"Bias H1:{dir_str(t['H1'])} M15:{dir_str(t['M15'])} M5:{dir_str(t['M5'])}\n"
             f"ADX {ev['adx']:.1f} RSI {ev['rsi']:.1f} ATR {fmt(ev['atr'], p)} Vol {vol}\n"
-            f"{ev['sess']}")
+            f"{ev['sess']}\n"
+            f"{fib_line(ev.get('fib'), p, ev['close'])}")
 
 
 # ----------------------------------------------------------------------------
@@ -308,22 +383,60 @@ def make_telegram_sender(token, chat_id):
     return send
 
 
-def log_row(sym, event, plan, ev, detail, now):
-    new = not os.path.exists(LOG_FILE) or os.path.getsize(LOG_FILE) == 0
+LOG_HEADER = ["time_utc", "symbol", "event", "dir", "entry", "sl", "tp1", "tp2", "tp3",
+              "bull", "bear", "detail",
+              "adx", "rsi", "atr", "bias", "session",
+              "fib_side", "fib_bot", "fib_top", "in_fib"]
+
+
+def ev_cols(ev, price=None):
+    """Context columns for the log: indicators, bias, session and Fib state."""
+    if not ev:
+        return [""] * 9
+    t = ev["trends"]
+    px = ev["close"] if price is None else price
+    fz = ev.get("fib")
+    if fz:
+        fib = ["BUY" if fz["side"] > 0 else "SELL", round(fz["bot"], 2), round(fz["top"], 2),
+               "yes" if fz["bot"] <= px <= fz["top"] else "no"]
+    else:
+        fib = ["", "", "", ""]
+    bias = f"H1:{dir_str(t['H1'])} M15:{dir_str(t['M15'])} M5:{dir_str(t['M5'])}"
+    return [round(ev["adx"], 1), round(ev["rsi"], 1), round(ev["atr"], 2), bias, ev["sess"]] + fib
+
+
+def ensure_log_header():
+    """Create the log, or upgrade an older log to the current columns (history is kept)."""
+    if not os.path.exists(LOG_FILE) or os.path.getsize(LOG_FILE) == 0:
+        with open(LOG_FILE, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerow(LOG_HEADER)
+        return
+    with open(LOG_FILE, "r", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    if rows and rows[0] != LOG_HEADER:
+        width = len(LOG_HEADER)
+        fixed = [LOG_HEADER] + [r + [""] * (width - len(r)) for r in rows[1:] if r]
+        with open(LOG_FILE, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(fixed)
+
+
+def log_row(sym, event, plan, ev, detail, now, price=None):
+    ensure_log_header()
+    d = "" if plan is None else ("BUY" if plan["dir"] > 0 else "SELL")
+    tp = ["", "", ""] if plan is None else plan["tp"]
+    if plan is not None and plan.get("ctx"):
+        ctx = plan["ctx"]          # context captured when the plan opened
+    else:
+        ctx = ev_cols(ev, price)
     with open(LOG_FILE, "a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        if new:
-            w.writerow(["time_utc", "symbol", "event", "dir", "entry", "sl",
-                        "tp1", "tp2", "tp3", "bull", "bear", "detail"])
-        d = "" if plan is None else ("BUY" if plan["dir"] > 0 else "SELL")
-        tp = ["", "", ""] if plan is None else plan["tp"]
-        w.writerow([now.strftime("%Y-%m-%d %H:%M:%S"), sym, event, d,
-                    "" if plan is None else plan["entry"],
-                    "" if plan is None else plan["sl"],
-                    tp[0], tp[1], tp[2],
-                    "" if ev is None else ev["bull"],
-                    "" if ev is None else ev["bear"],
-                    detail.replace("\n", " | ")])
+        csv.writer(f).writerow(
+            [now.strftime("%Y-%m-%d %H:%M:%S"), sym, event, d,
+             "" if plan is None else plan["entry"],
+             "" if plan is None else plan["sl"],
+             tp[0], tp[1], tp[2],
+             "" if ev is None else ev["bull"],
+             "" if ev is None else ev["bear"],
+             detail.replace("\n", " | ")] + ctx)
 
 
 # ----------------------------------------------------------------------------
@@ -347,6 +460,7 @@ def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
         "opened": now.isoformat(),
         "track_from": (floor5(pd.Timestamp(now)) + pd.Timedelta(minutes=5)).isoformat(),
         "score": ev["bull"] if sig > 0 else ev["bear"],
+        "ctx": ev_cols(ev, entry),
     }
     st["plan"] = plan
     side = "BUY" if sig > 0 else "SELL"
@@ -432,7 +546,7 @@ def process_symbol(sym, p, st, fetch, notify, now):
 
     ev = evaluate(c15, c60, c5, p, now)
     raw_sig = decide(ev, p)
-    sig, blocked = apply_filters(raw_sig, ev, p)
+    sig, blocked = apply_filters(raw_sig, ev, p, price)
 
     if not st.get("init"):
         st["init"] = True
@@ -441,10 +555,30 @@ def process_symbol(sym, p, st, fetch, notify, now):
         notify(f"NEXA SMC cloud runner started for {sym}.\n"
                f"Score now: BUY {ev['bull']} / SELL {ev['bear']} "
                f"(needs {p['min_score']}+ and a {p['min_gap']}-point lead)\n{summary(ev, p)}")
-        log_row(sym, "STARTED", None, ev, f"buy {ev['bull']} sell {ev['bear']}", now)
+        log_row(sym, "STARTED", None, ev, f"buy {ev['bull']} sell {ev['bear']}", now, price)
         return f"{sym}: initialised"
 
     update_plan(sym, st, d5a, p, bar_iso, now, notify)
+
+    # Fibonacci area alert: once per leg, when price first enters the area
+    fz = ev.get("fib")
+    if p["fib_alerts"] and fz and fz["bot"] <= price <= fz["top"]:
+        key = f"{fz['side']}:{fz['lo']:.2f}:{fz['hi']:.2f}"
+        if st.get("fib_key") != key:
+            st["fib_key"] = key
+            name = "BUY" if fz["side"] > 0 else "SELL"
+            notify(f"NEXA-SMC {sym} FIB {name} AREA\n"
+                   f"Price {fmt(price, p)} entered the {name} area\n{fib_line(fz, p, price)}\n{summary(ev, p)}")
+            log_row(sym, f"FIB {name} AREA", None, ev, f"price {fmt(price, p)}", now, price)
+
+    if blocked:
+        bkey = f"{raw_sig}:{blocked.split(' ')[0]}"
+        if st.get("blocked_key") != bkey:
+            st["blocked_key"] = bkey
+            log_row(sym, "SIGNAL BLOCKED", None, ev,
+                    f"{'BUY' if raw_sig > 0 else 'SELL'}: {blocked}", now, price)
+    elif st.get("blocked_key"):
+        st["blocked_key"] = ""
 
     if st.get("plan") is None and sig != 0:
         cb = st.get("closed_bar")
