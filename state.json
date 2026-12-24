@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "1:ADX",
+    "blocked_key": "1:RSI",
     "closed_bar": "2026-12-23T20:00:00+00:00",
     "fib_key": "-1:46889.68:47368.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-24T05:15:00+00:00",
+      "bar": "2026-12-24T06:00:00+00:00",
       "bear": 0,
-      "bull": 65,
+      "bull": 70,
       "signal": 0
     },
     "plan": null,
@@ -24,9 +24,9 @@
     "fib_key": "-1:3583.20:3612.26",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-24T05:15:00+00:00",
+      "bar": "2026-12-24T06:00:00+00:00",
       "bear": 0,
-      "bull": 80,
+      "bull": 70,
       "signal": 0
     },
     "plan": null,
