@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "",
+    "blocked_key": "1:ADX",
     "closed_bar": "2026-12-23T20:00:00+00:00",
     "fib_key": "-1:46889.68:47368.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-24T04:30:00+00:00",
-      "bear": 10,
-      "bull": 30,
+      "bar": "2026-12-24T05:15:00+00:00",
+      "bear": 0,
+      "bull": 65,
       "signal": 0
     },
     "plan": null,
@@ -19,14 +19,14 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "1:ADX",
+    "blocked_key": "1:RSI",
     "closed_bar": "2026-12-24T01:00:00+00:00",
     "fib_key": "-1:3583.20:3612.26",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-24T04:30:00+00:00",
+      "bar": "2026-12-24T05:15:00+00:00",
       "bear": 0,
-      "bull": 65,
+      "bull": 80,
       "signal": 0
     },
     "plan": null,
