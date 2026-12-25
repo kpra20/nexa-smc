@@ -1,14 +1,14 @@
 {
   "BTC/USD": {
-    "blocked_key": "1:RSI",
+    "blocked_key": "",
     "closed_bar": "2026-12-25T10:30:00+00:00",
     "fib_key": "-1:48201.01:49964.84",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-25T10:30:00+00:00",
-      "bear": 10,
-      "bull": 90,
-      "signal": 0
+      "bar": "2026-12-25T11:15:00+00:00",
+      "bear": 20,
+      "bull": 55,
+      "signal": 1
     },
     "pivot_day": "2026-12-25T00:00:00+00:00",
     "pivots": {
@@ -16,7 +16,7 @@
         "armed": true
       },
       "Daily:R1": {
-        "armed": false
+        "armed": true
       },
       "Daily:R2": {
         "armed": true
@@ -69,9 +69,9 @@
     "fib_key": "-1:3638.35:3640.42",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-25T10:30:00+00:00",
-      "bear": 35,
-      "bull": 50,
+      "bar": "2026-12-25T11:15:00+00:00",
+      "bear": 55,
+      "bull": 20,
       "signal": 0
     },
     "pivot_day": "2026-12-24T00:00:00+00:00",
