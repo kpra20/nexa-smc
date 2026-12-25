@@ -42,6 +42,16 @@ DEFAULTS = {
     "rsi_sell_min": 0,        # block SELL plans when RSI is at/below this (0 = off)
     "fib_low": 0.5, "fib_high": 0.786,   # Fibonacci retracement band used as the buy/sell area
     "fib_min_leg_atr": 2.0,   # ignore legs smaller than this many ATRs (filters noise)
+    "zones": [],              # manual watch zones, see config.json
+    "conf_tol_atr": 0.25,     # levels within this many ATRs of price count as overlapping
+    "pivots_on": True,        # pivot point levels (P, R1-R3, S1-S3)
+    "pivot_daily": True,      # pivots from the previous trading day's High/Low/Close
+    "pivot_h1": True,         # pivots from the High/Low/Close of the last N H1 candles
+    "pivot_h1_n": 200,
+    "pivot_levels": ["S3", "S2", "S1", "P", "R1", "R2", "R3"],
+    "pivot_touch_atr": 0.15,  # a level counts as touched when within this many ATRs
+    "pivot_rearm_atr": 0.75,  # price must move this many ATRs away before it can alert again
+    "pivot_day_start_utc": 0, # hour a trading day starts (gold: 22, crypto: 0)
     "fib_alerts": True,       # Telegram alert when price first enters the Fib area of a leg
     "fib_gate": False,        # True = only open plans inside the matching Fib area
     "sl_atr": 1.5, "rr": [1.0, 2.0, 3.0], "be": True,
@@ -386,7 +396,8 @@ def make_telegram_sender(token, chat_id):
 LOG_HEADER = ["time_utc", "symbol", "event", "dir", "entry", "sl", "tp1", "tp2", "tp3",
               "bull", "bear", "detail",
               "adx", "rsi", "atr", "bias", "session",
-              "fib_side", "fib_bot", "fib_top", "in_fib"]
+              "fib_side", "fib_bot", "fib_top", "in_fib",
+              "conf_score", "conf_rating"]
 
 
 def ev_cols(ev, price=None):
@@ -420,14 +431,15 @@ def ensure_log_header():
             csv.writer(f).writerows(fixed)
 
 
-def log_row(sym, event, plan, ev, detail, now, price=None):
+def log_row(sym, event, plan, ev, detail, now, price=None, conf=None):
     ensure_log_header()
     d = "" if plan is None else ("BUY" if plan["dir"] > 0 else "SELL")
     tp = ["", "", ""] if plan is None else plan["tp"]
     if plan is not None and plan.get("ctx"):
-        ctx = plan["ctx"]          # context captured when the plan opened
+        ctx = list(plan["ctx"])    # context captured when the plan opened
     else:
-        ctx = ev_cols(ev, price)
+        ctx = ev_cols(ev, price) + ([conf["score"], conf["rating"]] if conf else ["", ""])
+    ctx += [""] * (11 - len(ctx))  # older plans saved before the confluence columns existed
     with open(LOG_FILE, "a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow(
             [now.strftime("%Y-%m-%d %H:%M:%S"), sym, event, d,
@@ -462,6 +474,8 @@ def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
         "score": ev["bull"] if sig > 0 else ev["bear"],
         "ctx": ev_cols(ev, entry),
     }
+    conf = confluence(sig, entry, ev, p, sig, sig, "")
+    plan["ctx"] = plan["ctx"] + [conf["score"], conf["rating"]]
     st["plan"] = plan
     side = "BUY" if sig > 0 else "SELL"
     other = ev["bear"] if sig > 0 else ev["bull"]
@@ -470,6 +484,7 @@ def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
            f"Entry {fmt(entry, p)}\n"
            f"SL {fmt(plan['sl'], p)}\n"
            f"TP1 {fmt(plan['tp'][0], p)} | TP2 {fmt(plan['tp'][1], p)} | TP3 {fmt(plan['tp'][2], p)}\n"
+           f"{conf['text']}\n"
            f"{summary(ev, p)}")
     notify(msg)
     log_row(sym, "PLAN OPENED", plan, ev, f"score {plan['score']}/{other}", now)
@@ -525,12 +540,210 @@ def update_plan(sym, st, d5, p, bar_iso, now, notify):
     plan["track_from"] = (last if forming else last + pd.Timedelta(minutes=5)).isoformat()
 
 
+def confluence_text(side, ev, sig, raw_sig, blocked):
+    """One line telling how a level/zone lines up with the NEXA signal (side: 1 BUY, -1 SELL, 0 none)."""
+    if side == 0:
+        return (f"NEXA: BUY {ev['bull']} / SELL {ev['bear']}"
+                + (f" (signal {'BUY' if sig > 0 else 'SELL'})" if sig else " (no signal)"))
+    sname = "BUY" if side > 0 else "SELL"
+    if sig == side:
+        return f"NEXA agrees: {sname} signal, score {ev['bull'] if side > 0 else ev['bear']}"
+    if raw_sig == side and blocked:
+        return f"NEXA agrees ({sname}) but a filter blocked it: {blocked}"
+    if sig != 0:
+        return "WARNING: NEXA signal points the OPPOSITE way"
+    return f"NEXA: no signal yet (BUY {ev['bull']} / SELL {ev['bear']})"
+
+
+def active_zones(p, now):
+    out = []
+    for z in p.get("zones") or []:
+        until = z.get("until")
+        if until and now.date() > datetime.strptime(until, "%Y-%m-%d").date():
+            continue
+        out.append(z)
+    return out
+
+
+def get_pivot_sets(c60, p, now):
+    if not p["pivots_on"]:
+        return []
+    sets = []
+    if p["pivot_daily"]:
+        lv, _ = daily_pivots(c60, now, p["pivot_day_start_utc"])
+        if lv:
+            sets.append(("Daily", lv))
+    if p["pivot_h1"]:
+        lv = h1_pivots(c60, p["pivot_h1_n"])
+        if lv:
+            sets.append((f"H1-{p['pivot_h1_n']}", lv))
+    return sets
+
+
+def confluence(side, px, ev, p, sig, raw_sig, blocked):
+    """Count what lines up at this price: manual zones, pivots, the Fib area, NEXA and the H1 trend.
+
+    side: 1 = BUY idea, -1 = SELL idea, 0 = no direction (neutral level).
+    """
+    tol = p["conf_tol_atr"] * ev["atr"]
+    items, warns = [], []
+    for z in ev.get("zones", []):
+        zs = 1 if str(z["side"]).upper() == "BUY" else -1
+        if float(z["low"]) - tol <= px <= float(z["high"]) + tol and (side == 0 or zs == side):
+            items.append(f"zone {z['name']}")
+    for label, lv in ev.get("pivots", []):
+        for name in p["pivot_levels"]:
+            if abs(px - lv[name]) <= tol:
+                if side == 0 or name == "P" or (name[0] == "R" and side < 0) or (name[0] == "S" and side > 0):
+                    items.append(f"{label} {name}")
+    fz = ev.get("fib")
+    if fz and fz["bot"] - tol <= px <= fz["top"] + tol and (side == 0 or fz["side"] == side):
+        items.append(f"Fib {'BUY' if fz['side'] > 0 else 'SELL'} area")
+    if side != 0:
+        if sig == side:
+            items.append("NEXA agrees")
+        elif sig != 0:
+            warns.append("NEXA points the other way")
+        h1 = ev["trends"]["H1"]
+        if h1 == side:
+            items.append(f"H1 {dir_str(h1)}")
+        elif h1 == -side:
+            warns.append(f"H1 is {dir_str(h1)}")
+    score = len(items)
+    levels = ["WEAK", "MEDIUM", "STRONG"]
+    idx = 2 if score >= 4 else (1 if score >= 3 else 0)
+    if warns:
+        idx = max(0, idx - 1)
+    rating = levels[idx]
+    text = f"CONFLUENCE: {rating} ({score}) " + (" + ".join(items) if items else "no overlap")
+    if warns:
+        text += "\nAgainst: " + ", ".join(warns)
+    return {"score": score, "rating": rating, "text": text}
+
+
+def check_zones(sym, p, st, d5, ev, sig, raw_sig, blocked, price, now, notify):
+    """Telegram alert when price touches a manual watch zone (once, until price moves away)."""
+    zones = p.get("zones") or []
+    if not zones:
+        return
+    recent = d5.tail(4)                       # about the last 15-20 minutes of M5 candles
+    lo_r, hi_r = float(recent["low"].min()), float(recent["high"].max())
+    zs = st.setdefault("zones", {})
+    for z in zones:
+        until = z.get("until")
+        if until and now.date() > datetime.strptime(until, "%Y-%m-%d").date():
+            continue                          # expired zone
+        name = z["name"]
+        bot, top = float(z["low"]), float(z["high"])
+        side = 1 if str(z["side"]).upper() == "BUY" else -1
+        zst = zs.setdefault(name, {"armed": True})
+        touched = lo_r <= top and hi_r >= bot
+        buf = max(top - bot, 0.5 * ev["atr"])
+        away = price < bot - buf or price > top + buf
+        if zst["armed"] and touched:
+            zst["armed"] = False
+            sname = "BUY" if side > 0 else "SELL"
+            nexa = confluence_text(side, ev, sig, raw_sig, blocked)
+            conf = confluence(side, price, ev, p, sig, raw_sig, blocked)
+            note = f"\nNote: {z['note']}" if z.get("note") else ""
+            notify(f"NEXA-SMC {sym} ZONE: {name}\n"
+                   f"{sname} zone {fmt(bot, p)} - {fmt(top, p)}\n"
+                   f"Price {fmt(price, p)} touched the zone{note}\n{conf['text']}\n{nexa}\n{summary(ev, p)}")
+            log_row(sym, "ZONE TOUCHED", None, ev,
+                    f"{name}: {sname} {fmt(bot, p)}-{fmt(top, p)} | {nexa}", now, price, conf)
+        elif not zst["armed"] and away and not touched:
+            zst["armed"] = True               # price left; alert again on the next touch
+
+
+def pivot_levels(H, L, C):
+    P = (H + L + C) / 3.0
+    return {"S3": L - 2 * (H - P), "S2": P - (H - L), "S1": 2 * P - H, "P": P,
+            "R1": 2 * P - L, "R2": P + (H - L), "R3": H + 2 * (P - L)}
+
+
+def day_key(ts, start_hour):
+    return (pd.Timestamp(ts) - pd.Timedelta(hours=start_hour)).floor("D")
+
+
+def daily_pivots(c60, now, start_hour):
+    """Pivots from the most recent COMPLETED trading day (built from H1 candles)."""
+    df = c60.copy()
+    df["day"] = (df["time"] - pd.Timedelta(hours=start_hour)).dt.floor("D")
+    prev = df[df["day"] < day_key(now, start_hour)]
+    if prev.empty:
+        return None, None
+    key = prev["day"].iloc[-1]
+    g = prev[prev["day"] == key]
+    return pivot_levels(float(g["high"].max()), float(g["low"].min()), float(g["close"].iloc[-1])), key
+
+
+def h1_pivots(c60, n):
+    g = c60.tail(n)
+    if len(g) < max(24, n // 2):
+        return None
+    return pivot_levels(float(g["high"].max()), float(g["low"].min()), float(g["close"].iloc[-1]))
+
+
+def pivot_text(label, lv, p):
+    return (f"{label}\n"
+            f"R3 {fmt(lv['R3'], p)} | R2 {fmt(lv['R2'], p)} | R1 {fmt(lv['R1'], p)}\n"
+            f"P {fmt(lv['P'], p)}\n"
+            f"S1 {fmt(lv['S1'], p)} | S2 {fmt(lv['S2'], p)} | S3 {fmt(lv['S3'], p)}")
+
+
+def check_pivots(sym, p, st, c60, d5, ev, sig, raw_sig, blocked, price, now, notify):
+    """Daily + H1-N pivot levels: a daily level list, plus one alert when price touches a level."""
+    if not p["pivots_on"]:
+        return
+    sets = ev.get("pivots") or []
+    if not sets:
+        return
+
+    # level list once per trading day
+    dk = day_key(now, p["pivot_day_start_utc"]).isoformat()
+    if st.get("pivot_day") != dk:
+        st["pivot_day"] = dk
+        body = "\n\n".join(pivot_text(label, lv, p) for label, lv in sets)
+        notify(f"NEXA-SMC {sym} PIVOT LEVELS (new trading day)\nPrice {fmt(price, p)}\n\n{body}")
+        log_row(sym, "PIVOT LEVELS", None, ev, " ; ".join(
+            f"{label} P {fmt(lv['P'], p)} R1 {fmt(lv['R1'], p)} S1 {fmt(lv['S1'], p)}" for label, lv in sets),
+            now, price)
+
+    recent = d5.tail(4)
+    lo_r, hi_r = float(recent["low"].min()), float(recent["high"].max())
+    tol = p["pivot_touch_atr"] * ev["atr"]
+    rearm = p["pivot_rearm_atr"] * ev["atr"]
+    ps = st.setdefault("pivots", {})
+    hits = []
+    for label, lv in sets:
+        for name in p["pivot_levels"]:
+            lvl = lv[name]
+            s = ps.setdefault(f"{label}:{name}", {"armed": True})
+            touched = lo_r - tol <= lvl <= hi_r + tol
+            if s["armed"] and touched:
+                s["armed"] = False
+                hits.append((label, name, lvl))
+            elif not s["armed"] and abs(price - lvl) > rearm and not touched:
+                s["armed"] = True
+    if not hits:
+        return
+
+    kinds = {("R" if n.startswith("R") else "S" if n.startswith("S") else "P") for _, n, _ in hits}
+    side = -1 if kinds == {"R"} else (1 if kinds == {"S"} else 0)
+    meaning = {"R": "resistance", "S": "support", "P": "pivot"}
+    lines = [f"{label} {name} {fmt(lvl, p)} ({meaning[name[0]]})" for label, name, lvl in hits]
+    conf = confluence(side, price, ev, p, sig, raw_sig, blocked)
+    notify(f"NEXA-SMC {sym} PIVOT TOUCH\nPrice {fmt(price, p)}\n" + "\n".join(lines) +
+           f"\n{conf['text']}\n{confluence_text(side, ev, sig, raw_sig, blocked)}\n{summary(ev, p)}")
+    log_row(sym, "PIVOT TOUCHED", None, ev, " ; ".join(lines), now, price, conf)
+
+
 # ----------------------------------------------------------------------------
 # per-symbol run
 # ----------------------------------------------------------------------------
 def process_symbol(sym, p, st, fetch, notify, now):
     d15a = fetch(sym, "15min", 300)
-    d60a = fetch(sym, "1h", 150)
+    d60a = fetch(sym, "1h", 250)
     d5a = fetch(sym, "5min", 150)
 
     age_min = (pd.Timestamp(now) - d5a["time"].iloc[-1]).total_seconds() / 60.0
@@ -545,6 +758,8 @@ def process_symbol(sym, p, st, fetch, notify, now):
     price = float(d5a["close"].iloc[-1])
 
     ev = evaluate(c15, c60, c5, p, now)
+    ev["pivots"] = get_pivot_sets(c60, p, now)
+    ev["zones"] = active_zones(p, now)
     raw_sig = decide(ev, p)
     sig, blocked = apply_filters(raw_sig, ev, p, price)
 
@@ -567,9 +782,11 @@ def process_symbol(sym, p, st, fetch, notify, now):
         if st.get("fib_key") != key:
             st["fib_key"] = key
             name = "BUY" if fz["side"] > 0 else "SELL"
+            conf = confluence(fz["side"], price, ev, p, sig, raw_sig, blocked)
             notify(f"NEXA-SMC {sym} FIB {name} AREA\n"
-                   f"Price {fmt(price, p)} entered the {name} area\n{fib_line(fz, p, price)}\n{summary(ev, p)}")
-            log_row(sym, f"FIB {name} AREA", None, ev, f"price {fmt(price, p)}", now, price)
+                   f"Price {fmt(price, p)} entered the {name} area\n{fib_line(fz, p, price)}\n"
+                   f"{conf['text']}\n{summary(ev, p)}")
+            log_row(sym, f"FIB {name} AREA", None, ev, f"price {fmt(price, p)}", now, price, conf)
 
     if blocked:
         bkey = f"{raw_sig}:{blocked.split(' ')[0]}"
@@ -579,6 +796,9 @@ def process_symbol(sym, p, st, fetch, notify, now):
                     f"{'BUY' if raw_sig > 0 else 'SELL'}: {blocked}", now, price)
     elif st.get("blocked_key"):
         st["blocked_key"] = ""
+
+    check_zones(sym, p, st, d5a, ev, sig, raw_sig, blocked, price, now, notify)
+    check_pivots(sym, p, st, c60, d5a, ev, sig, raw_sig, blocked, price, now, notify)
 
     if st.get("plan") is None and sig != 0:
         cb = st.get("closed_bar")
