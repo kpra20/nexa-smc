@@ -1,14 +1,14 @@
 {
   "BTC/USD": {
     "blocked_key": "",
-    "closed_bar": "2026-12-26T02:45:00+00:00",
+    "closed_bar": "2026-12-26T10:30:00+00:00",
     "fib_key": "-1:49683.35:50299.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-26T10:00:00+00:00",
-      "bear": 65,
-      "bull": 20,
-      "signal": -1
+      "bar": "2026-12-26T10:30:00+00:00",
+      "bear": 45,
+      "bull": 30,
+      "signal": 0
     },
     "pivot_day": "2026-12-26T00:00:00+00:00",
     "pivots": {
@@ -25,7 +25,7 @@
         "armed": true
       },
       "Daily:S1": {
-        "armed": true
+        "armed": false
       },
       "Daily:S2": {
         "armed": true
@@ -55,41 +55,11 @@
         "armed": true
       }
     },
-    "plan": {
-      "ctx": [
-        32.7,
-        34.0,
-        226.81,
-        "H1:FLAT M15:BEAR M5:BEAR",
-        "ASIA / OFF-HOURS",
-        "",
-        "",
-        "",
-        "",
-        1,
-        "WEAK"
-      ],
-      "dir": -1,
-      "entry": 48997.37,
-      "hit": [
-        false,
-        false,
-        false
-      ],
-      "opened": "2026-12-26T05:22:27.241111+00:00",
-      "score": 70,
-      "sl": 49337.58409741663,
-      "tp": [
-        48657.15590258338,
-        48316.94180516675,
-        47976.72770775013
-      ],
-      "track_from": "2026-12-26T10:25:00+00:00"
-    },
+    "plan": null,
     "stats": {
       "be": 0,
-      "plans": 12,
-      "sl": 10,
+      "plans": 13,
+      "sl": 11,
       "tp3": 2
     }
   },
@@ -99,9 +69,9 @@
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-26T10:00:00+00:00",
+      "bar": "2026-12-26T10:30:00+00:00",
       "bear": 20,
-      "bull": 45,
+      "bull": 55,
       "signal": 0
     },
     "pivot_day": "2026-12-25T00:00:00+00:00",
@@ -128,7 +98,7 @@
         "armed": true
       },
       "H1-200:P": {
-        "armed": false
+        "armed": true
       },
       "H1-200:R1": {
         "armed": true
