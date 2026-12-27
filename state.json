@@ -5,7 +5,7 @@
     "fib_key": "1:49258.09:50317.25",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-27T23:00:00+00:00",
+      "bar": "2026-12-27T23:30:00+00:00",
       "bear": 70,
       "bull": 0,
       "signal": -1
@@ -84,7 +84,7 @@
         48447.88272231754,
         48084.214083476305
       ],
-      "track_from": "2026-12-27T23:25:00+00:00"
+      "track_from": "2026-12-27T23:55:00+00:00"
     },
     "stats": {
       "be": 2,
@@ -94,20 +94,20 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "",
+    "blocked_key": "-1:RSI",
     "closed_bar": "2026-12-27T14:30:00+00:00",
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-27T23:00:00+00:00",
-      "bear": 35,
-      "bull": 20,
+      "bar": "2026-12-27T23:30:00+00:00",
+      "bear": 70,
+      "bull": 0,
       "signal": 0
     },
     "pivot_day": "2026-12-27T00:00:00+00:00",
     "pivots": {
       "Daily:P": {
-        "armed": false
+        "armed": true
       },
       "Daily:R1": {
         "armed": true
@@ -128,7 +128,7 @@
         "armed": true
       },
       "H1-200:P": {
-        "armed": false
+        "armed": true
       },
       "H1-200:R1": {
         "armed": true
