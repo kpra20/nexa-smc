@@ -16,7 +16,7 @@
     "fib_high": 0.786,
     "fib_alerts": true,
     "fib_gate": false,
-    "fib_min_leg_atr": 2.0,
+    "fib_min_leg_atr": 4.0,
     "pivots_on": true,
     "pivot_daily": true,
     "pivot_h1": true,
@@ -32,7 +32,12 @@
     ],
     "pivot_touch_atr": 0.15,
     "pivot_rearm_atr": 0.75,
-    "conf_tol_atr": 0.25
+    "conf_tol_atr": 0.25,
+    "dead_atr_ratio": 0.4,
+    "pivot_min_day_ratio": 0.4,
+    "require_h1_align": true,
+    "min_conf_rating": "MEDIUM",
+    "shadow_plans": true
   },
   "symbols": {
     "XAU/USD": {

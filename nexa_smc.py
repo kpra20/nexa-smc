@@ -41,8 +41,13 @@ DEFAULTS = {
     "rsi_buy_max": 100,       # block BUY plans when RSI is at/above this (100 = off)
     "rsi_sell_min": 0,        # block SELL plans when RSI is at/below this (0 = off)
     "fib_low": 0.5, "fib_high": 0.786,   # Fibonacci retracement band used as the buy/sell area
-    "fib_min_leg_atr": 2.0,   # ignore legs smaller than this many ATRs (filters noise)
+    "fib_min_leg_atr": 4.0,   # ignore legs smaller than this many ATRs (filters noise)
     "zones": [],              # manual watch zones, see config.json
+    "dead_atr_ratio": 0.4,    # pause alerts when M15 ATR is below this fraction of its recent typical value (0 = off)
+    "pivot_min_day_ratio": 0.4,  # ignore holiday/dead days when their range is below this fraction of normal
+    "require_h1_align": False,   # only open plans in the direction of the H1 trend
+    "min_conf_rating": "WEAK",   # WEAK / MEDIUM / STRONG: lowest confluence rating allowed to open a plan
+    "shadow_plans": True,        # silently track signals blocked by the two rules above, to compare results
     "conf_tol_atr": 0.25,     # levels within this many ATRs of price count as overlapping
     "pivots_on": True,        # pivot point levels (P, R1-R3, S1-S3)
     "pivot_daily": True,      # pivots from the previous trading day's High/Low/Close
@@ -241,9 +246,12 @@ def fib_line(fz, p, price=None):
     inside = ""
     if price is not None:
         inside = " (PRICE INSIDE)" if fz["bot"] <= price <= fz["top"] else ""
+    if fz["side"] > 0:   # bullish leg runs low -> high
+        leg = f"{fmt(fz['lo'], p)} -> {fmt(fz['hi'], p)}"
+    else:                # bearish leg runs high -> low
+        leg = f"{fmt(fz['hi'], p)} -> {fmt(fz['lo'], p)}"
     return (f"Fib {name} area {fmt(fz['bot'], p)} - {fmt(fz['top'], p)}{inside}\n"
-            f"Leg {fmt(fz['lo'], p)} -> {fmt(fz['hi'], p)} "
-            f"({p['fib_low']}-{p['fib_high']} retrace)")
+            f"Leg {leg} ({p['fib_low']}-{p['fib_high']} retrace)")
 
 
 # ----------------------------------------------------------------------------
@@ -363,7 +371,20 @@ def apply_filters(sig, ev, p, price):
             return 0, "Fib area is for the opposite side"
         if not (fz["bot"] <= price <= fz["top"]):
             return 0, "price outside the Fib area"
+    if p["require_h1_align"]:
+        h1 = ev["trends"]["H1"]
+        if h1 != sig:
+            return 0, f"H1 is {dir_str(h1)} (a {'BUY' if sig > 0 else 'SELL'} needs {dir_str(sig)})"
+    rank = {"WEAK": 0, "MEDIUM": 1, "STRONG": 2}
+    need = rank.get(str(p["min_conf_rating"]).upper(), 0)
+    if need > 0:
+        conf = confluence(sig, price, ev, p, sig, sig, "")
+        if rank[conf["rating"]] < need:
+            return 0, f"confluence {conf['rating']} ({conf['score']}) is below {str(p['min_conf_rating']).upper()}"
     return sig, ""
+
+
+NEW_RULE_PREFIXES = ("H1 ", "confluence ")   # block reasons that come from the two optional rules
 
 
 def summary(ev, p):
@@ -458,10 +479,10 @@ def floor5(ts):
     return ts.floor("5min")
 
 
-def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
+def build_plan(ev, sig, price, p, now):
     risk = ev["atr"] * p["sl_atr"]
     if risk <= 0:
-        return
+        return None, None
     entry = float(price)
     plan = {
         "dir": sig,
@@ -476,6 +497,14 @@ def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
     }
     conf = confluence(sig, entry, ev, p, sig, sig, "")
     plan["ctx"] = plan["ctx"] + [conf["score"], conf["rating"]]
+    return plan, conf
+
+
+def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
+    plan, conf = build_plan(ev, sig, price, p, now)
+    if plan is None:
+        return
+    entry = plan["entry"]
     st["plan"] = plan
     side = "BUY" if sig > 0 else "SELL"
     other = ev["bear"] if sig > 0 else ev["bull"]
@@ -490,10 +519,20 @@ def open_plan(sym, st, ev, sig, price, p, bar_iso, now, notify):
     log_row(sym, "PLAN OPENED", plan, ev, f"score {plan['score']}/{other}", now)
 
 
-def update_plan(sym, st, d5, p, bar_iso, now, notify):
-    plan = st.get("plan")
+def open_shadow(sym, st, ev, sig, price, p, now, reason):
+    """A plan that the optional rules blocked: tracked silently (no Telegram) so results can be compared."""
+    plan, conf = build_plan(ev, sig, price, p, now)
+    if plan is None:
+        return
+    st["shadow"] = plan
+    log_row(sym, "SHADOW OPENED", plan, ev, f"blocked by: {reason}", now)
+
+
+def update_plan(sym, st, d5, p, bar_iso, now, notify, key="plan", prefix=""):
+    plan = st.get(key)
     if not plan:
         return
+    quiet = bool(prefix)           # shadow plans never send Telegram messages
     d = plan["dir"]
     side = "BUY" if d > 0 else "SELL"
     tf = pd.Timestamp(plan["track_from"])
@@ -517,21 +556,23 @@ def update_plan(sym, st, d5, p, bar_iso, now, notify):
             break
 
     for e in events:
-        notify(f"NEXA-SMC {sym} {side}\n{e} at {fmt(plan['tp'][int(e[2]) - 1], p)}")
-        log_row(sym, e, plan, None, "", now)
+        if not quiet:
+            notify(f"NEXA-SMC {sym} {side}\n{e} at {fmt(plan['tp'][int(e[2]) - 1], p)}")
+        log_row(sym, prefix + e, plan, None, "", now)
 
     if closed:
         top = sum(1 for h in plan["hit"] if h)
-        stats = st.setdefault("stats", {"plans": 0, "tp3": 0, "be": 0, "sl": 0})
+        stats = st.setdefault("stats" if not quiet else "shadow_stats", {"plans": 0, "tp3": 0, "be": 0, "sl": 0})
         stats["plans"] += 1
         stats[{"TP3": "tp3", "BE": "be", "SL": "sl"}[closed]] += 1
         label = {"TP3": "ALL TP DONE (TP3)", "BE": "CLOSED at breakeven after TP1",
                  "SL": "STOPPED OUT (SL)"}[closed]
-        notify(f"NEXA-SMC {sym} {side}\n{label}\nTPs hit: {top}\n"
-               f"Plans {stats['plans']} | TP3 {stats['tp3']} | BE {stats['be']} | SL {stats['sl']}")
-        log_row(sym, "PLAN CLOSED", plan, None, f"{closed} (TPs hit: {top})", now)
-        st["plan"] = None
-        st["closed_bar"] = bar_iso
+        if not quiet:
+            notify(f"NEXA-SMC {sym} {side}\n{label}\nTPs hit: {top}\n"
+                   f"Plans {stats['plans']} | TP3 {stats['tp3']} | BE {stats['be']} | SL {stats['sl']}")
+        log_row(sym, prefix + "PLAN CLOSED", plan, None, f"{closed} (TPs hit: {top})", now)
+        st[key] = None
+        st["closed_bar" if not quiet else "shadow_closed_bar"] = bar_iso
         return
 
     # advance tracker: re-read the still-forming candle next run
@@ -570,7 +611,7 @@ def get_pivot_sets(c60, p, now):
         return []
     sets = []
     if p["pivot_daily"]:
-        lv, _ = daily_pivots(c60, now, p["pivot_day_start_utc"])
+        lv, _ = daily_pivots(c60, now, p["pivot_day_start_utc"], p["pivot_min_day_ratio"])
         if lv:
             sets.append(("Daily", lv))
     if p["pivot_h1"]:
@@ -665,16 +706,33 @@ def day_key(ts, start_hour):
     return (pd.Timestamp(ts) - pd.Timedelta(hours=start_hour)).floor("D")
 
 
-def daily_pivots(c60, now, start_hour):
-    """Pivots from the most recent COMPLETED trading day (built from H1 candles)."""
+def daily_pivots(c60, now, start_hour, min_ratio=0.0):
+    """Pivots from the most recent COMPLETED trading day (built from H1 candles).
+
+    With min_ratio > 0, a day whose range is far below normal (holiday, dead market) is skipped
+    in favour of the latest normal day.
+    """
     df = c60.copy()
     df["day"] = (df["time"] - pd.Timedelta(hours=start_hour)).dt.floor("D")
     prev = df[df["day"] < day_key(now, start_hour)]
     if prev.empty:
         return None, None
-    key = prev["day"].iloc[-1]
-    g = prev[prev["day"] == key]
-    return pivot_levels(float(g["high"].max()), float(g["low"].min()), float(g["close"].iloc[-1])), key
+    days = prev.groupby("day").agg(high=("high", "max"), low=("low", "min"),
+                                   close=("close", "last"), n=("close", "size"))
+    full = days[days["n"] >= 6]
+    if not full.empty:
+        days = full
+    days["rng"] = days["high"] - days["low"]
+    keys = list(days.index)
+    pick = keys[-1]
+    if min_ratio > 0 and len(keys) >= 3:
+        for k in reversed(keys):
+            others = days["rng"].drop(k).tail(5)
+            if others.empty or days.loc[k, "rng"] >= min_ratio * float(others.median()):
+                pick = k
+                break
+    row = days.loc[pick]
+    return pivot_levels(float(row["high"]), float(row["low"]), float(row["close"])), pick
 
 
 def h1_pivots(c60, n):
@@ -774,6 +832,15 @@ def process_symbol(sym, p, st, fetch, notify, now):
         return f"{sym}: initialised"
 
     update_plan(sym, st, d5a, p, bar_iso, now, notify)
+    update_plan(sym, st, d5a, p, bar_iso, now, notify, key="shadow", prefix="SHADOW ")
+
+    # dead market (weekend close, holiday): volatility collapses and indicators like ADX become meaningless
+    if p["dead_atr_ratio"] > 0:
+        a_ser = atr(c15, p["atr_period"])
+        base = float(a_ser.iloc[-104:-4].median())
+        if base > 0 and float(a_ser.iloc[-1]) < p["dead_atr_ratio"] * base:
+            return (f"{sym}: market looks dead (M15 ATR {float(a_ser.iloc[-1]):.2f} vs typical {base:.2f}),"
+                    f" alerts paused")
 
     # Fibonacci area alert: once per leg, when price first enters the area
     fz = ev.get("fib")
@@ -796,6 +863,12 @@ def process_symbol(sym, p, st, fetch, notify, now):
                     f"{'BUY' if raw_sig > 0 else 'SELL'}: {blocked}", now, price)
     elif st.get("blocked_key"):
         st["blocked_key"] = ""
+
+    if (p["shadow_plans"] and raw_sig != 0 and blocked.startswith(NEW_RULE_PREFIXES)
+            and st.get("shadow") is None):
+        scb = st.get("shadow_closed_bar")
+        if not scb or (bar - pd.Timestamp(scb)).total_seconds() / 60.0 >= p["cooldown_bars"] * 15:
+            open_shadow(sym, st, ev, raw_sig, price, p, now, blocked)
 
     check_zones(sym, p, st, d5a, ev, sig, raw_sig, blocked, price, now, notify)
     check_pivots(sym, p, st, c60, d5a, ev, sig, raw_sig, blocked, price, now, notify)
