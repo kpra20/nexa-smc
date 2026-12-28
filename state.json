@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "",
+    "blocked_key": "1:H1",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:47676.34:48500.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T14:45:00+00:00",
+      "bar": "2026-12-28T15:30:00+00:00",
       "bear": 30,
-      "bull": 35,
+      "bull": 55,
       "signal": 0
     },
     "pivot_day": "2026-12-28T00:00:00+00:00",
@@ -56,7 +56,37 @@
       }
     },
     "plan": null,
-    "shadow": null,
+    "shadow": {
+      "ctx": [
+        23.9,
+        55.4,
+        225.27,
+        "H1:BEAR M15:BULL M5:BULL",
+        "LONDON/NY OVERLAP",
+        "",
+        "",
+        "",
+        "",
+        2,
+        "WEAK"
+      ],
+      "dir": 1,
+      "entry": 48608.0,
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "opened": "2026-12-28T15:55:02.625826+00:00",
+      "score": 55,
+      "sl": 48270.09569217167,
+      "tp": [
+        48945.90430782833,
+        49283.808615656664,
+        49621.71292348499
+      ],
+      "track_from": "2026-12-28T16:00:00+00:00"
+    },
     "shadow_closed_bar": "2026-12-28T14:00:00+00:00",
     "shadow_stats": {
       "be": 0,
@@ -72,14 +102,14 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "-1:confluence",
+    "blocked_key": "",
     "closed_bar": "2026-12-28T04:30:00+00:00",
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T14:45:00+00:00",
-      "bear": 65,
-      "bull": 20,
+      "bar": "2026-12-28T15:30:00+00:00",
+      "bear": 55,
+      "bull": 10,
       "signal": 0
     },
     "pivot_day": "2026-12-27T00:00:00+00:00",
