@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "",
+    "blocked_key": "1:H1",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:47676.34:48500.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T12:45:00+00:00",
-      "bear": 30,
-      "bull": 20,
+      "bar": "2026-12-28T14:00:00+00:00",
+      "bear": 20,
+      "bull": 80,
       "signal": 0
     },
     "pivot_day": "2026-12-28T00:00:00+00:00",
@@ -25,7 +25,7 @@
         "armed": true
       },
       "Daily:S1": {
-        "armed": true
+        "armed": false
       },
       "Daily:S2": {
         "armed": true
@@ -56,42 +56,12 @@
       }
     },
     "plan": null,
-    "shadow": {
-      "ctx": [
-        23.1,
-        42.5,
-        170.12,
-        "H1:BEAR M15:BEAR M5:BEAR",
-        "LONDON/NY OVERLAP",
-        "BUY",
-        47837.78,
-        48053.54,
-        "no",
-        2,
-        "WEAK"
-      ],
-      "dir": -1,
-      "entry": 48197.05,
-      "hit": [
-        false,
-        false,
-        false
-      ],
-      "opened": "2026-12-28T12:11:18.198064+00:00",
-      "score": 75,
-      "sl": 48452.232212398565,
-      "tp": [
-        47941.86778760144,
-        47686.68557520287,
-        47431.50336280431
-      ],
-      "track_from": "2026-12-28T13:05:00+00:00"
-    },
-    "shadow_closed_bar": "2026-12-28T09:15:00+00:00",
+    "shadow": null,
+    "shadow_closed_bar": "2026-12-28T14:00:00+00:00",
     "shadow_stats": {
       "be": 0,
-      "plans": 1,
-      "sl": 1,
+      "plans": 2,
+      "sl": 2,
       "tp3": 0
     },
     "stats": {
@@ -107,8 +77,8 @@
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T12:45:00+00:00",
-      "bear": 55,
+      "bar": "2026-12-28T14:00:00+00:00",
+      "bear": 45,
       "bull": 20,
       "signal": 0
     },
@@ -158,41 +128,11 @@
       }
     },
     "plan": null,
-    "shadow": {
-      "ctx": [
-        20.3,
-        44.0,
-        5.7,
-        "H1:BEAR M15:BEAR M5:BEAR",
-        "LONDON",
-        "",
-        "",
-        "",
-        "",
-        2,
-        "WEAK"
-      ],
-      "dir": -1,
-      "entry": 3598.42065,
-      "hit": [
-        false,
-        false,
-        false
-      ],
-      "opened": "2026-12-28T11:17:54.249684+00:00",
-      "score": 75,
-      "sl": 3606.970343160936,
-      "tp": [
-        3589.870956839064,
-        3581.321263678128,
-        3572.771570517192
-      ],
-      "track_from": "2026-12-28T13:05:00+00:00"
-    },
-    "shadow_closed_bar": "2026-12-28T09:15:00+00:00",
+    "shadow": null,
+    "shadow_closed_bar": "2026-12-28T14:00:00+00:00",
     "shadow_stats": {
-      "be": 0,
-      "plans": 1,
+      "be": 1,
+      "plans": 2,
       "sl": 1,
       "tp3": 0
     },
