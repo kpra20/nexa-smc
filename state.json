@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
     "blocked_key": "-1:RSI",
-    "closed_bar": "2026-12-27T20:45:00+00:00",
+    "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "1:49258.09:50317.25",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T06:30:00+00:00",
+      "bar": "2026-12-28T07:30:00+00:00",
       "bear": 80,
-      "bull": 0,
+      "bull": 10,
       "signal": 0
     },
     "pivot_day": "2026-12-28T00:00:00+00:00",
@@ -28,13 +28,13 @@
         "armed": true
       },
       "Daily:S2": {
-        "armed": true
+        "armed": false
       },
       "Daily:S3": {
         "armed": true
       },
       "H1-200:P": {
-        "armed": true
+        "armed": false
       },
       "H1-200:R1": {
         "armed": true
@@ -55,53 +55,23 @@
         "armed": true
       }
     },
-    "plan": {
-      "ctx": [
-        23.8,
-        34.4,
-        242.45,
-        "H1:FLAT M15:BEAR M5:BEAR",
-        "ASIA / OFF-HOURS",
-        "",
-        "",
-        "",
-        "",
-        1,
-        "WEAK"
-      ],
-      "dir": -1,
-      "entry": 49175.22,
-      "hit": [
-        true,
-        true,
-        false
-      ],
-      "opened": "2026-12-27T23:21:52.622205+00:00",
-      "score": 70,
-      "sl": 49538.888638841236,
-      "tp": [
-        48811.55136115877,
-        48447.88272231754,
-        48084.214083476305
-      ],
-      "track_from": "2026-12-28T06:55:00+00:00"
-    },
+    "plan": null,
     "stats": {
       "be": 2,
-      "plans": 18,
+      "plans": 19,
       "sl": 14,
-      "tp3": 2
+      "tp3": 3
     }
   },
   "XAU/USD": {
-    "blocked_key": "",
+    "blocked_key": "-1:confluence",
     "closed_bar": "2026-12-28T04:30:00+00:00",
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T06:30:00+00:00",
-      "bear": 35,
-      "bull": 10,
+      "bar": "2026-12-28T07:30:00+00:00",
+      "bear": 65,
+      "bull": 20,
       "signal": 0
     },
     "pivot_day": "2026-12-27T00:00:00+00:00",
@@ -150,6 +120,37 @@
       }
     },
     "plan": null,
+    "shadow": {
+      "ctx": [
+        27.5,
+        38.2,
+        6.87,
+        "H1:BEAR M15:BEAR M5:BEAR",
+        "LONDON",
+        "BUY",
+        3592.96,
+        3603.08,
+        "no",
+        2,
+        "WEAK"
+      ],
+      "dir": -1,
+      "entry": 3592.35111,
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "opened": "2026-12-28T07:52:37.740225+00:00",
+      "score": 65,
+      "sl": 3602.6570863524835,
+      "tp": [
+        3582.0451336475166,
+        3571.7391572950337,
+        3561.4331809425503
+      ],
+      "track_from": "2026-12-28T07:55:00+00:00"
+    },
     "stats": {
       "be": 6,
       "plans": 11,
