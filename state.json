@@ -5,10 +5,10 @@
     "fib_key": "1:49258.09:50317.25",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T00:15:00+00:00",
-      "bear": 70,
-      "bull": 0,
-      "signal": -1
+      "bar": "2026-12-28T01:30:00+00:00",
+      "bear": 45,
+      "bull": 10,
+      "signal": 0
     },
     "pivot_day": "2026-12-28T00:00:00+00:00",
     "pivots": {
@@ -72,7 +72,7 @@
       "dir": -1,
       "entry": 49175.22,
       "hit": [
-        false,
+        true,
         false,
         false
       ],
@@ -84,7 +84,7 @@
         48447.88272231754,
         48084.214083476305
       ],
-      "track_from": "2026-12-28T00:30:00+00:00"
+      "track_from": "2026-12-28T01:50:00+00:00"
     },
     "stats": {
       "be": 2,
@@ -94,14 +94,14 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "-1:RSI",
+    "blocked_key": "",
     "closed_bar": "2026-12-27T14:30:00+00:00",
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-28T00:15:00+00:00",
-      "bear": 70,
-      "bull": 0,
+      "bar": "2026-12-28T01:30:00+00:00",
+      "bear": 55,
+      "bull": 10,
       "signal": 0
     },
     "pivot_day": "2026-12-27T00:00:00+00:00",
@@ -122,13 +122,13 @@
         "armed": true
       },
       "Daily:S2": {
-        "armed": false
-      },
-      "Daily:S3": {
         "armed": true
       },
-      "H1-200:P": {
+      "Daily:S3": {
         "armed": false
+      },
+      "H1-200:P": {
+        "armed": true
       },
       "H1-200:R1": {
         "armed": true
