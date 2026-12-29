@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "-1:confluence",
+    "blocked_key": "-1:RSI",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:47676.34:48500.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-29T10:15:00+00:00",
-      "bear": 65,
-      "bull": 20,
+      "bar": "2026-12-29T11:00:00+00:00",
+      "bear": 90,
+      "bull": 10,
       "signal": 0
     },
     "pivot_day": "2026-12-29T00:00:00+00:00",
@@ -73,7 +73,7 @@
       "dir": -1,
       "entry": 48585.49,
       "hit": [
-        false,
+        true,
         false,
         false
       ],
@@ -85,7 +85,7 @@
         48109.284943122875,
         47871.182414684314
       ],
-      "track_from": "2026-12-29T10:35:00+00:00"
+      "track_from": "2026-12-29T11:20:00+00:00"
     },
     "shadow_closed_bar": "2026-12-29T07:30:00+00:00",
     "shadow_stats": {
@@ -102,20 +102,20 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "-1:ADX",
+    "blocked_key": "-1:confluence",
     "closed_bar": "2026-12-28T04:30:00+00:00",
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-29T10:15:00+00:00",
-      "bear": 65,
-      "bull": 20,
+      "bar": "2026-12-29T11:00:00+00:00",
+      "bear": 90,
+      "bull": 10,
       "signal": 0
     },
     "pivot_day": "2026-12-28T00:00:00+00:00",
     "pivots": {
       "Daily:P": {
-        "armed": false
+        "armed": true
       },
       "Daily:R1": {
         "armed": true
@@ -158,7 +158,37 @@
       }
     },
     "plan": null,
-    "shadow": null,
+    "shadow": {
+      "ctx": [
+        25.0,
+        36.5,
+        6.41,
+        "H1:BEAR M15:BEAR M5:BEAR",
+        "LONDON",
+        "",
+        "",
+        "",
+        "",
+        2,
+        "WEAK"
+      ],
+      "dir": -1,
+      "entry": 3591.2227,
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "opened": "2026-12-29T11:21:08.969128+00:00",
+      "score": 90,
+      "sl": 3600.8380078270993,
+      "tp": [
+        3581.6073921729003,
+        3571.992084345801,
+        3562.3767765187013
+      ],
+      "track_from": "2026-12-29T11:25:00+00:00"
+    },
     "shadow_closed_bar": "2026-12-28T14:00:00+00:00",
     "shadow_stats": {
       "be": 1,
