@@ -5,7 +5,7 @@
     "fib_key": "-1:47676.34:48500.00",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-29T18:30:00+00:00",
+      "bar": "2026-12-29T19:15:00+00:00",
       "bear": 90,
       "bull": 10,
       "signal": 0
@@ -25,7 +25,7 @@
         "armed": true
       },
       "Daily:S1": {
-        "armed": false
+        "armed": true
       },
       "Daily:S2": {
         "armed": true
@@ -34,7 +34,7 @@
         "armed": true
       },
       "H1-200:P": {
-        "armed": true
+        "armed": false
       },
       "H1-200:R1": {
         "armed": true
@@ -85,7 +85,7 @@
         47486.77076795609,
         47151.89615193414
       ],
-      "track_from": "2026-12-29T18:55:00+00:00"
+      "track_from": "2026-12-29T19:40:00+00:00"
     },
     "shadow_closed_bar": "2026-12-29T14:30:00+00:00",
     "shadow_stats": {
@@ -107,7 +107,7 @@
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-29T18:30:00+00:00",
+      "bar": "2026-12-29T19:15:00+00:00",
       "bear": 80,
       "bull": 10,
       "signal": 0
@@ -130,7 +130,7 @@
         "armed": true
       },
       "Daily:S2": {
-        "armed": false
+        "armed": true
       },
       "Daily:S3": {
         "armed": true
