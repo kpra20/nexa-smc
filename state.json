@@ -5,18 +5,18 @@
     "fib_key": "-1:47735.60:48362.32",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-30T21:00:00+00:00",
-      "bear": 35,
-      "bull": 10,
+      "bar": "2026-12-30T21:45:00+00:00",
+      "bear": 10,
+      "bull": 45,
       "signal": 0
     },
     "pivot_day": "2026-12-30T00:00:00+00:00",
     "pivots": {
       "Daily:P": {
-        "armed": false
+        "armed": true
       },
       "Daily:R1": {
-        "armed": true
+        "armed": false
       },
       "Daily:R2": {
         "armed": true
@@ -77,15 +77,15 @@
     "fib_key": "-1:3521.39:3571.94",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-30T21:00:00+00:00",
-      "bear": 40,
-      "bull": 10,
+      "bar": "2026-12-30T21:45:00+00:00",
+      "bear": 20,
+      "bull": 20,
       "signal": 0
     },
-    "pivot_day": "2026-12-29T00:00:00+00:00",
+    "pivot_day": "2026-12-30T00:00:00+00:00",
     "pivots": {
       "Daily:P": {
-        "armed": true
+        "armed": false
       },
       "Daily:R1": {
         "armed": true
