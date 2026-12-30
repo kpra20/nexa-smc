@@ -1,19 +1,19 @@
 {
   "BTC/USD": {
-    "blocked_key": "",
+    "blocked_key": "1:ADX",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:47735.60:48362.32",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-30T00:15:00+00:00",
-      "bear": 20,
-      "bull": 10,
+      "bar": "2026-12-30T01:30:00+00:00",
+      "bear": 10,
+      "bull": 55,
       "signal": 0
     },
     "pivot_day": "2026-12-30T00:00:00+00:00",
     "pivots": {
       "Daily:P": {
-        "armed": true
+        "armed": false
       },
       "Daily:R1": {
         "armed": true
@@ -72,14 +72,14 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "",
+    "blocked_key": "1:H1",
     "closed_bar": "2026-12-28T04:30:00+00:00",
     "fib_key": "1:3637.69:3646.44",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-30T00:15:00+00:00",
-      "bear": 45,
-      "bull": 20,
+      "bar": "2026-12-30T01:30:00+00:00",
+      "bear": 10,
+      "bull": 60,
       "signal": 0
     },
     "pivot_day": "2026-12-29T00:00:00+00:00",
@@ -128,7 +128,37 @@
       }
     },
     "plan": null,
-    "shadow": null,
+    "shadow": {
+      "ctx": [
+        32.6,
+        56.2,
+        6.06,
+        "H1:BEAR M15:FLAT M5:BULL",
+        "ASIA / OFF-HOURS",
+        "",
+        "",
+        "",
+        "",
+        1,
+        "WEAK"
+      ],
+      "dir": 1,
+      "entry": 3551.99603,
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "opened": "2026-12-30T01:45:19.960651+00:00",
+      "score": 60,
+      "sl": 3542.908684572556,
+      "tp": [
+        3561.0833754274436,
+        3570.1707208548873,
+        3579.258066282331
+      ],
+      "track_from": "2026-12-30T01:50:00+00:00"
+    },
     "shadow_closed_bar": "2026-12-29T15:15:00+00:00",
     "shadow_stats": {
       "be": 1,
