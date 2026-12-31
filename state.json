@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "-1:RSI",
+    "blocked_key": "",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:50671.50:51691.63",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T17:15:00+00:00",
-      "bear": 70,
-      "bull": 10,
+      "bar": "2026-12-31T18:00:00+00:00",
+      "bear": 45,
+      "bull": 20,
       "signal": 0
     },
     "pivot_day": "2026-12-31T00:00:00+00:00",
@@ -72,15 +72,15 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "1:confluence",
+    "blocked_key": "",
     "closed_bar": "2026-12-31T16:00:00+00:00",
     "fib_key": "-1:3521.39:3571.94",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T17:15:00+00:00",
+      "bar": "2026-12-31T18:00:00+00:00",
       "bear": 10,
-      "bull": 65,
-      "signal": 0
+      "bull": 75,
+      "signal": 1
     },
     "pivot_day": "2026-12-30T00:00:00+00:00",
     "pivots": {
@@ -106,7 +106,7 @@
         "armed": true
       },
       "H1-200:P": {
-        "armed": true
+        "armed": false
       },
       "H1-200:R1": {
         "armed": true
@@ -127,7 +127,37 @@
         "armed": true
       }
     },
-    "plan": null,
+    "plan": {
+      "ctx": [
+        23.3,
+        57.5,
+        7.76,
+        "H1:BULL M15:BULL M5:BULL",
+        "NEW YORK",
+        "",
+        "",
+        "",
+        "",
+        3,
+        "MEDIUM"
+      ],
+      "dir": 1,
+      "entry": 3583.20301,
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "opened": "2026-12-31T18:21:45.191126+00:00",
+      "score": 75,
+      "sl": 3571.5696679166826,
+      "tp": [
+        3594.8363520833177,
+        3606.469694166635,
+        3618.1030362499523
+      ],
+      "track_from": "2026-12-31T18:25:00+00:00"
+    },
     "shadow": {
       "ctx": [
         24.4,
@@ -145,7 +175,7 @@
       "dir": 1,
       "entry": 3569.67985,
       "hit": [
-        false,
+        true,
         false,
         false
       ],
@@ -157,7 +187,7 @@
         3596.605716926816,
         3610.068650390224
       ],
-      "track_from": "2026-12-31T17:40:00+00:00"
+      "track_from": "2026-12-31T18:20:00+00:00"
     },
     "shadow_closed_bar": "2026-12-31T06:00:00+00:00",
     "shadow_stats": {
