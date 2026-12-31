@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "",
+    "blocked_key": "-1:ADX",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:50671.50:51691.63",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T14:15:00+00:00",
-      "bear": 30,
-      "bull": 30,
+      "bar": "2026-12-31T15:00:00+00:00",
+      "bear": 65,
+      "bull": 20,
       "signal": 0
     },
     "pivot_day": "2026-12-31T00:00:00+00:00",
@@ -16,7 +16,7 @@
         "armed": true
       },
       "Daily:R1": {
-        "armed": false
+        "armed": true
       },
       "Daily:R2": {
         "armed": true
@@ -72,15 +72,15 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "1:ADX",
+    "blocked_key": "",
     "closed_bar": "2026-12-28T04:30:00+00:00",
     "fib_key": "-1:3521.39:3571.94",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T14:15:00+00:00",
+      "bar": "2026-12-31T15:00:00+00:00",
       "bear": 10,
-      "bull": 75,
-      "signal": 0
+      "bull": 90,
+      "signal": 1
     },
     "pivot_day": "2026-12-30T00:00:00+00:00",
     "pivots": {
@@ -127,7 +127,37 @@
         "armed": true
       }
     },
-    "plan": null,
+    "plan": {
+      "ctx": [
+        23.7,
+        63.5,
+        9.26,
+        "H1:BULL M15:BULL M5:BULL",
+        "LONDON/NY OVERLAP",
+        "",
+        "",
+        "",
+        "",
+        3,
+        "MEDIUM"
+      ],
+      "dir": 1,
+      "entry": 3583.36139,
+      "hit": [
+        false,
+        false,
+        false
+      ],
+      "opened": "2026-12-31T15:28:29.578521+00:00",
+      "score": 90,
+      "sl": 3569.478784542259,
+      "tp": [
+        3597.243995457741,
+        3611.1266009154824,
+        3625.0092063732236
+      ],
+      "track_from": "2026-12-31T15:30:00+00:00"
+    },
     "shadow": null,
     "shadow_closed_bar": "2026-12-31T06:00:00+00:00",
     "shadow_stats": {
