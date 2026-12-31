@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "1:confluence",
+    "blocked_key": "-1:H1",
     "closed_bar": "2026-12-28T07:30:00+00:00",
     "fib_key": "-1:50671.50:51691.63",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T08:15:00+00:00",
-      "bear": 10,
-      "bull": 55,
+      "bar": "2026-12-31T09:15:00+00:00",
+      "bear": 70,
+      "bull": 20,
       "signal": 0
     },
     "pivot_day": "2026-12-31T00:00:00+00:00",
@@ -16,7 +16,7 @@
         "armed": true
       },
       "Daily:R1": {
-        "armed": true
+        "armed": false
       },
       "Daily:R2": {
         "armed": true
@@ -56,42 +56,12 @@
       }
     },
     "plan": null,
-    "shadow": {
-      "ctx": [
-        31.0,
-        55.1,
-        223.96,
-        "H1:BULL M15:FLAT M5:FLAT",
-        "LONDON",
-        "",
-        "",
-        "",
-        "",
-        2,
-        "WEAK"
-      ],
-      "dir": 1,
-      "entry": 51126.33,
-      "hit": [
-        false,
-        false,
-        false
-      ],
-      "opened": "2026-12-31T08:34:19.481590+00:00",
-      "score": 55,
-      "sl": 50790.39390598448,
-      "tp": [
-        51462.266094015526,
-        51798.20218803105,
-        52134.13828204657
-      ],
-      "track_from": "2026-12-31T08:35:00+00:00"
-    },
-    "shadow_closed_bar": "2026-12-31T07:15:00+00:00",
+    "shadow": null,
+    "shadow_closed_bar": "2026-12-31T09:15:00+00:00",
     "shadow_stats": {
       "be": 3,
-      "plans": 11,
-      "sl": 7,
+      "plans": 12,
+      "sl": 8,
       "tp3": 1
     },
     "stats": {
@@ -107,9 +77,9 @@
     "fib_key": "-1:3521.39:3571.94",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T08:15:00+00:00",
+      "bar": "2026-12-31T09:15:00+00:00",
       "bear": 20,
-      "bull": 30,
+      "bull": 50,
       "signal": 0
     },
     "pivot_day": "2026-12-30T00:00:00+00:00",
@@ -118,7 +88,7 @@
         "armed": true
       },
       "Daily:R1": {
-        "armed": false
+        "armed": true
       },
       "Daily:R2": {
         "armed": true
