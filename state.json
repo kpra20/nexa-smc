@@ -5,8 +5,8 @@
     "fib_key": "-1:50671.50:51691.63",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T10:00:00+00:00",
-      "bear": 25,
+      "bar": "2026-12-31T10:45:00+00:00",
+      "bear": 35,
       "bull": 30,
       "signal": 0
     },
@@ -72,14 +72,14 @@
     }
   },
   "XAU/USD": {
-    "blocked_key": "",
+    "blocked_key": "-1:ADX",
     "closed_bar": "2026-12-28T04:30:00+00:00",
     "fib_key": "-1:3521.39:3571.94",
     "init": true,
     "last_eval": {
-      "bar": "2026-12-31T10:00:00+00:00",
-      "bear": 20,
-      "bull": 30,
+      "bar": "2026-12-31T10:45:00+00:00",
+      "bear": 65,
+      "bull": 20,
       "signal": 0
     },
     "pivot_day": "2026-12-30T00:00:00+00:00",
@@ -88,7 +88,7 @@
         "armed": true
       },
       "Daily:R1": {
-        "armed": false
+        "armed": true
       },
       "Daily:R2": {
         "armed": true
