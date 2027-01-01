@@ -1,13 +1,13 @@
 {
   "BTC/USD": {
-    "blocked_key": "-1:confluence",
+    "blocked_key": "-1:RSI",
     "closed_bar": "2027-01-01T17:00:00+00:00",
     "fib_key": "1:48611.00:49399.07",
     "init": true,
     "last_eval": {
-      "bar": "2027-01-01T20:30:00+00:00",
-      "bear": 65,
-      "bull": 20,
+      "bar": "2027-01-01T21:00:00+00:00",
+      "bear": 70,
+      "bull": 0,
       "signal": 0
     },
     "pivot_day": "2027-01-01T00:00:00+00:00",
@@ -25,7 +25,7 @@
         "armed": true
       },
       "Daily:S1": {
-        "armed": true
+        "armed": false
       },
       "Daily:S2": {
         "armed": true
@@ -56,43 +56,13 @@
       }
     },
     "plan": null,
-    "shadow": {
-      "ctx": [
-        20.5,
-        44.9,
-        152.41,
-        "H1:BEAR M15:BEAR M5:BEAR",
-        "NEW YORK",
-        "BUY",
-        48779.65,
-        49005.04,
-        "no",
-        2,
-        "WEAK"
-      ],
-      "dir": -1,
-      "entry": 49095.78,
-      "hit": [
-        false,
-        false,
-        false
-      ],
-      "opened": "2027-01-01T18:40:10.197871+00:00",
-      "score": 75,
-      "sl": 49324.38931012434,
-      "tp": [
-        48867.17068987566,
-        48638.56137975132,
-        48409.95206962698
-      ],
-      "track_from": "2027-01-01T20:45:00+00:00"
-    },
-    "shadow_closed_bar": "2027-01-01T15:00:00+00:00",
+    "shadow": null,
+    "shadow_closed_bar": "2027-01-01T21:00:00+00:00",
     "shadow_stats": {
       "be": 4,
-      "plans": 15,
+      "plans": 16,
       "sl": 9,
-      "tp3": 2
+      "tp3": 3
     },
     "stats": {
       "be": 2,
@@ -107,9 +77,9 @@
     "fib_key": "1:3574.76:3577.95",
     "init": true,
     "last_eval": {
-      "bar": "2027-01-01T20:30:00+00:00",
-      "bear": 30,
-      "bull": 35,
+      "bar": "2027-01-01T21:00:00+00:00",
+      "bear": 10,
+      "bull": 25,
       "signal": 0
     },
     "pivot_day": "2026-12-31T00:00:00+00:00",
@@ -187,7 +157,7 @@
         3596.605716926816,
         3610.068650390224
       ],
-      "track_from": "2027-01-01T20:45:00+00:00"
+      "track_from": "2027-01-01T21:15:00+00:00"
     },
     "shadow_closed_bar": "2026-12-31T06:00:00+00:00",
     "shadow_stats": {
